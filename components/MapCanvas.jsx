@@ -52,7 +52,7 @@ export default function MapCanvas({
     (typeof window !== 'undefined' &&
      new URLSearchParams(window.location.search).get('admin') === 'true');
 
-  dataRef.current = { snapshot, reference, selectedStop, targetCartId, serverNow };
+  dataRef.current = { snapshot, reference, selectedStop, targetCartId, serverNow, theme };
 
   // --- init ---------------------------------------------------------------
   useEffect(() => {
@@ -141,6 +141,7 @@ export default function MapCanvas({
   function paintStatic() {
     const map = mapRef.current;
     const ref = dataRef.current.reference;
+    const currentTheme = dataRef.current.theme || 'dark';
     if (!map || !map.isStyleLoaded() || !ref || ref.error) return;
 
     const put = (id, data) => {
@@ -158,14 +159,14 @@ export default function MapCanvas({
       if (!map.getLayer('campus-fill')) {
         map.addLayer({
           id: 'campus-fill', type: 'fill', source: 'campus',
-          paint: { 'fill-color': theme === 'dark' ? '#7f8b9c' : '#6d7f6a', 'fill-opacity': 0.05 }
+          paint: { 'fill-color': currentTheme === 'dark' ? '#7f8b9c' : '#6d7f6a', 'fill-opacity': 0.05 }
         });
       }
       if (!map.getLayer('campus-line')) {
         map.addLayer({
           id: 'campus-line', type: 'line', source: 'campus',
           paint: {
-            'line-color': theme === 'dark' ? '#8a95a4' : '#5d6b58',
+            'line-color': currentTheme === 'dark' ? '#8a95a4' : '#5d6b58',
             'line-width': 1.2, 'line-opacity': 0.42, 'line-dasharray': [3, 3]
           }
         });
@@ -186,7 +187,7 @@ export default function MapCanvas({
           id: 'loops-casing', type: 'line', source: 'loops',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
-            'line-color': theme === 'dark' ? '#05080d' : '#ffffff',
+            'line-color': currentTheme === 'dark' ? '#05080d' : '#ffffff',
             'line-width': ['interpolate', ['linear'], ['zoom'], 14, 4, 18, 9],
             'line-opacity': 0.55
           }
