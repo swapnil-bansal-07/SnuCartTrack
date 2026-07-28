@@ -1,0 +1,118 @@
+[
+  {
+    "id": "main-gate",
+    "name": "Gate-1",
+    "kind": "hub",
+    "hint": "Visitor drop-off and campus entry",
+    "lat": 28.533383,
+    "lng": 77.576305,
+    "snapOffset": 0
+  },
+  {
+    "id": "academic-a",
+    "name": "Academic Block A",
+    "kind": "hub",
+    "hint": "Main lecture theatres",
+    "lat": 28.527113,
+    "lng": 77.576946,
+    "snapOffset": 0
+  },
+  {
+    "id": "academic-b",
+    "name": "Academic Block B",
+    "kind": "stop",
+    "hint": "Classrooms and labs",
+    "lat": 28.526766,
+    "lng": 77.576045,
+    "snapOffset": 0
+  },
+  {
+    "id": "academic-c",
+    "name": "Academic Block C",
+    "kind": "stop",
+    "hint": "Classrooms and labs",
+    "lat": 28.526263,
+    "lng": 77.575448,
+    "snapOffset": 0
+  },
+  {
+    "id": "academic-d",
+    "name": "Academic Block D",
+    "kind": "stop",
+    "hint": "Classrooms and labs",
+    "lat": 28.525456,
+    "lng": 77.575032,
+    "snapOffset": 0
+  },
+  {
+    "id": "sports",
+    "name": "Indoor Sports Complex",
+    "kind": "stop",
+    "hint": "Next to the pavilion gate",
+    "lat": 28.521609,
+    "lng": 77.571071,
+    "snapOffset": 0
+  },
+  {
+    "id": "stop-1785054871201",
+    "name": "Inner Gate",
+    "kind": "stop",
+    "hint": "",
+    "lat": 28.525541,
+    "lng": 77.571766,
+    "snapOffset": 0
+  },
+  {
+    "id": "stop-1785055170198",
+    "name": "Library",
+    "kind": "stop",
+    "hint": "",
+    "lat": 28.524989,
+    "lng": 77.574957,
+    "snapOffset": 12
+  },
+  {
+    "id": "stop-1785055383562",
+    "name": "G Block",
+    "kind": "stop",
+    "hint": "",
+    "lat": 28.527477,
+    "lng": 77.574771,
+    "snapOffset": 0
+  },
+  {
+    "id": "stop-1785055512475",
+    "name": "Cluster 1",
+    "kind": "stop",
+    "hint": "",
+    "lat": 28.524915,
+    "lng": 77.573539,
+    "snapOffset": 0
+  },
+  {
+    "id": "stop-1785055615691",
+    "name": "HCL Health Care Center",
+    "kind": "stop",
+    "hint": "",
+    "lat": 28.527182,
+    "lng": 77.572355,
+    "snapOffset": 0
+  },
+  {
+    "id": "stop-1785055659731",
+    "name": "Arcade",
+    "kind": "stop",
+    "hint": "",
+    "lat": 28.527488,
+    "lng": 77.572495,
+    "snapOffset": 0
+  },
+  {
+    "id": "stop-1785061581529",
+    "name": "Gate-2",
+    "kind": "stop",
+    "lat": 28.530238,
+    "lng": 77.5807154,
+    "hint": ""
+  }
+]

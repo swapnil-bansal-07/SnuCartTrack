@@ -1,0 +1,19 @@
+{
+  "name": "snu-carttrack",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:https": "next dev --experimental-https --experimental-https-key ./certificates/localhost-key.pem --experimental-https-cert ./certificates/localhost.pem",
+    "build": "node scripts/fetch-osm.mjs && next build",
+    "start": "next start",
+    "sync:osm": "node scripts/fetch-osm.mjs"
+  },
+  "dependencies": {
+    "maplibre-gl": "5.6.1",
+    "next": "15.5.4",
+    "qrcode.react": "^4.2.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  }
+}
