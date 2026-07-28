@@ -135,11 +135,16 @@ export default function MapCanvas({
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
     map.setStyle(STYLES[theme] || STYLES.dark, { diff: false });
-    // setStyle with diff:false destroys all sources/layers.
-    // We must wait for the new style to fully load before repainting.
-    map.once('style.load', () => {
+    // setStyle with diff:false nukes ALL sources & layers.
+    // We must wait until MapLibre is completely done loading the new
+    // style + tiles before we can re-add our custom layers.
+    // 'idle' is the safest event — it fires after style load AND after
+    // all tiles are rendered, and works across all MapLibre versions.
+    const repaint = () => {
       paintStatic();
-    });
+    };
+    map.once('idle', repaint);
+    return () => map.off('idle', repaint);
   }, [theme]);
 
   // --- static geometry ----------------------------------------------------
@@ -147,7 +152,12 @@ export default function MapCanvas({
     const map = mapRef.current;
     const ref = dataRef.current.reference;
     const currentTheme = dataRef.current.theme || 'dark';
-    if (!map || !map.isStyleLoaded() || !ref || ref.error) return;
+    if (!map || !ref || ref.error) return;
+    // If style hasn't loaded yet, defer until map goes idle.
+    if (!map.isStyleLoaded()) {
+      map.once('idle', () => paintStatic());
+      return;
+    }
 
     const put = (id, data) => {
       const src = map.getSource(id);
