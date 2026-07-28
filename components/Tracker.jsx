@@ -173,6 +173,16 @@ export default function Tracker() {
           <i />
         </div>
 
+        <div className="origin">
+          <button className="origin-btn" onClick={() => setPicker('origin')}>
+            <span className="pin"><Pin /></span>
+            <span className="txt">
+              <span className="eyebrow">Waiting at</span>
+              <span className="val">{stop ? stop.name : 'Choose a stop'}</span>
+            </span>
+            <span className="caret"><Caret /></span>
+          </button>
+        </div>
 
         <div className="panel-scroll">
           {loading ? (
@@ -192,9 +202,24 @@ export default function Tracker() {
                 loops={reference.loops || []}
                 destination={destination}
                 onClearDestination={() => setDestId(null)}
-                onPickDestination={() => setPicker('destination')}
-                onPickOrigin={() => setPicker('origin')}
               />
+
+              {!destination && (
+                <button
+                  className="origin-btn"
+                  style={{ marginTop: 12 }}
+                  onClick={() => setPicker('destination')}
+                >
+                  <span className="pin" style={{ color: 'var(--text-3)' }}><Pin /></span>
+                  <span className="txt">
+                    <span className="eyebrow">Optional</span>
+                    <span className="val" style={{ fontSize: 16, color: 'var(--text-2)' }}>
+                      Where are you going?
+                    </span>
+                  </span>
+                  <span className="caret"><Caret /></span>
+                </button>
+              )}
 
               {queue.length > 1 && (
                 <>
@@ -223,11 +248,11 @@ export default function Tracker() {
 
               <div className="section-head">
                 <span>Fleet · {snapshot.fleetSize} carts</span>
-                <button className="fit-btn" onClick={() => mapApi?.fitCampus?.()}>Fit campus</button>
+                <button onClick={() => mapApi?.fitCampus?.()}>Fit campus</button>
               </div>
               <div className="fleet">
-                {snapshot.fleetSize === 0 ? (
-                  <div className="fleet-row" style={{ color: 'var(--text-3)' }}>
+                {snapshot.carts.length === 0 ? (
+                  <div style={{ padding: '14px 12px', fontSize: 13, color: 'var(--text-3)', fontStyle: 'italic' }}>
                     No carts are currently active or broadcasting on campus.
                   </div>
                 ) : (
@@ -254,6 +279,54 @@ export default function Tracker() {
                   ))
                 )}
               </div>
+
+              {mode === 'synthetic' && (
+                <div className="banner">
+                  <span className="mark"><Info /></span>
+                  <span>
+                    {snapshot.fleetSize === 0 ? (
+                      <>
+                        <b>No carts deployed.</b> The simulation fleet is currently cleared (0 carts).
+                        Point a physical device or driver phone at <code>POST /api/gps</code> or open <code>/device</code> to begin live tracking.
+                      </>
+                    ) : (
+                      <>
+                        <b>These carts are simulated.</b> No tracker has reported yet, so the platform is
+                        running its built-in fleet over the real campus road network. Every position here
+                        goes through the same validation, road snapping and ETA pipeline a real device
+                        would. Point a device at <code>POST /api/gps</code> and that cart switches to live
+                        telemetry instantly.
+                      </>
+                    )}
+                  </span>
+                </div>
+              )}
+
+              <div className="section-head"><span>System</span></div>
+              <dl className="meta-grid">
+                <div className="meta-cell">
+                  <dt>Road network</dt>
+                  <dd>{snapshot.network.source === 'osm' ? 'OpenStreetMap' : 'Fallback'}</dd>
+                </div>
+                <div className="meta-cell">
+                  <dt>Graph</dt>
+                  <dd>{snapshot.network.edges} edges</dd>
+                </div>
+                <div className="meta-cell">
+                  <dt>Last update</dt>
+                  <dd>{ago(Date.now() - lastOkAt)}</dd>
+                </div>
+                <div className="meta-cell">
+                  <dt>Pipeline</dt>
+                  <dd>{snapshot.serverMs ?? '—'} ms</dd>
+                </div>
+              </dl>
+
+              <p className="note">
+                Arrival times are estimates over the campus road graph, not straight-line guesses.
+                The window widens when a fix is old, accuracy is poor, or a cart is far away.{' '}
+                <a href="/status">System status</a> · Map data © OpenStreetMap contributors, tiles by CARTO.
+              </p>
             </>
           )}
         </div>

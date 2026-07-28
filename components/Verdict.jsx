@@ -1,28 +1,28 @@
 'use client';
 
-import { Walk, Pin, Info } from './Icons';
+import { Walk, Info } from './Icons';
 
 const WALK_MPS = 1.35;      // brisk student pace
 const DETOUR = 1.22;        // straight line to actual walkable path
 const RIDE_MPS = 3.55;      // matches the server's speed prior
 const DWELL = 24;
 
+function clock(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return { m: String(m), s: String(s).padStart(2, '0') };
+}
+
 function minutes(seconds) {
-  if (seconds == null || seconds < 0) return '—';
   if (seconds < 60) return '<1 min';
-  const m = Math.round(seconds / 60);
-  return `${m} min`;
+  return `${Math.round(seconds / 60)} min`;
 }
 
-function walkTime(from, to) {
-  if (!from || !to || from.id === to.id) return null;
-  const straight = Math.hypot(
-    (to.lat - from.lat) * 111132,
-    (to.lng - from.lng) * 97900
-  );
-  return Math.round((straight * DETOUR) / WALK_MPS);
-}
-
+/**
+ * Wait-or-walk. This is the question a student is actually asking, and it is
+ * answerable from data we already have, so the product answers it directly
+ * instead of making them do the arithmetic while standing in the sun.
+ */
 function decide({ etaSeconds, origin, destination, loops, cart }) {
   if (!destination || !origin || destination.id === origin.id) return null;
 
@@ -61,146 +61,108 @@ function decide({ etaSeconds, origin, destination, loops, cart }) {
   return { verdict: 'Either', why: 'level', saved: Math.abs(margin), walkSeconds, rideTotal: total, mode: 'even' };
 }
 
-/** Check if current time is within service hours (7 AM to 11 PM). */
-function isServiceHours() {
-  const h = new Date().getHours();
-  return h >= 7 && h < 23;
-}
-
 export default function Verdict({
-  stop, eta, cart, seconds, loops, destination, onClearDestination, onPickDestination, onPickOrigin
+  stop, eta, cart, seconds, loops, destination, onClearDestination
 }) {
-  // ── State 1: No stop selected ──────────────────────────────────────
   if (!stop) {
     return (
-      <div className="verdict-card">
-        <div className="verdict-row">
-          <span className="verdict-icon">📍</span>
-          <div className="verdict-field">
-            <span className="verdict-label">Waiting At</span>
-            <span className="verdict-value muted">
-              Choose a stop
-              <button className="change-btn" onClick={onPickOrigin}>add</button>
-            </span>
-          </div>
-        </div>
+      <div className="verdict">
+        <div className="verdict-eyebrow">Select a stop</div>
+        <div className="countdown"><span className="word">Choose a stop</span></div>
+        <p className="note" style={{ marginTop: 12 }}>
+          Select any stop on the map or from the menu above to see live arrival times and walk-vs-wait recommendations.
+        </p>
       </div>
     );
   }
 
-  const hasCart = !!(eta && cart);
-  const wSec = destination ? walkTime(stop, destination) : null;
-  const call = hasCart ? decide({ etaSeconds: seconds, origin: stop, destination, loops, cart }) : null;
-
-  // ── Build the wait time display ────────────────────────────────────
-  let waitDisplay, waitClass;
-  if (hasCart) {
-    const arriving = seconds < 45;
-    if (arriving) {
-      waitDisplay = 'Arriving now';
-      waitClass = 'arriving';
-    } else {
-      waitDisplay = minutes(seconds);
-      waitClass = 'active';
-    }
-  } else {
-    if (!isServiceHours()) {
-      waitDisplay = 'Resumes 7:00 AM';
-      waitClass = 'inactive';
-    } else {
-      waitDisplay = 'No carts active';
-      waitClass = 'inactive';
-    }
+  if (!eta || !cart) {
+    return (
+      <div className="verdict">
+        <div className="verdict-eyebrow">Next cart to {stop.name}</div>
+        <div className="countdown"><span className="word">No cart en route</span></div>
+        <p className="note" style={{ marginTop: 12 }}>
+          Nothing is currently heading to this stop. Service runs 07:00 to 23:00; carts also pause
+          between loops. Pick another stop, or check the fleet below to see where everything is.
+        </p>
+      </div>
+    );
   }
 
+  const arriving = seconds < 45;
+  const { m, s } = clock(seconds);
+  const span = Math.max(eta.hi, 30);
+  const pct = (v) => `${Math.min(100, Math.max(0, (v / (span * 1.12)) * 100))}%`;
+  const call = decide({ etaSeconds: seconds, origin: stop, destination, loops, cart });
+  const confLabel = eta.confidence >= 0.85 ? 'high' : eta.confidence >= 0.6 ? 'fair' : 'low';
+
   return (
-    <div className="verdict-card">
-      {/* Row 1: Waiting At */}
-      <div className="verdict-row">
-        <span className="verdict-icon">📍</span>
-        <div className="verdict-field">
-          <span className="verdict-label">Waiting At</span>
-          <span className="verdict-value">
-            {stop.name}
-            <button className="change-btn" onClick={onPickOrigin}>change</button>
-          </span>
-        </div>
+    <div className="verdict">
+      <div className="verdict-eyebrow">
+        <span>Next cart to {stop.name}</span>
       </div>
 
-      {/* Row 2: Drop Location */}
-      <div className="verdict-row">
-        <span className="verdict-icon">📍</span>
-        <div className="verdict-field">
-          <span className="verdict-label">Drop Location</span>
-          {destination ? (
-            <span className="verdict-value">
-              {destination.name}
-              <button className="change-btn" onClick={onClearDestination}>clear</button>
+      <div className={`countdown${arriving ? ' is-arriving' : ''}`} aria-live="polite" aria-atomic="true">
+        {arriving ? (
+          <span className="word">Arriving</span>
+        ) : (
+          <>
+            <span>
+              <span className="tick">{m}</span>
+              <span style={{ opacity: 0.35 }}>:</span>
+              <span key={s} className="tick roll">{s}</span>
             </span>
-          ) : (
-            <span className="verdict-value muted">
-              Where are you going?
-              <button className="change-btn" onClick={onPickDestination}>add</button>
-            </span>
-          )}
-        </div>
+            <span className="unit">min</span>
+          </>
+        )}
       </div>
 
-      {/* Row 3: Wait Time */}
-      <div className="verdict-row">
-        <span className="verdict-icon">⏱️</span>
-        <div className="verdict-field">
-          <span className="verdict-label">Wait Time</span>
-          <span className={`verdict-wait ${waitClass}`}>{waitDisplay}</span>
-        </div>
+      <div className="range" title="Arrival window, widened when confidence drops">
+        <span>{eta.confidence >= 0.85 ? minutes(eta.seconds) : `${minutes(eta.lo)}–${minutes(eta.hi)}`}</span>
+        <span className="range-bar" aria-hidden="true">
+          <i style={{ left: pct(eta.lo), right: `calc(100% - ${pct(eta.hi)})` }} />
+          <b style={{ left: pct(seconds) }} />
+        </span>
       </div>
 
-      {/* Cart info badge (when a cart is coming) */}
-      {hasCart && (
-        <div className="verdict-cart-info">
-          <span className="verdict-cart-badge">{cart.id}</span>
-          <span className="verdict-cart-meta">
-            {cart.loopName || 'Unassigned'}
-            {' · '}
-            {cart.state === 'moving'
-              ? `${Math.round(cart.speed * 3.6)} km/h`
-              : cart.state === 'dwell' ? 'boarding' : cart.state}
-            {eta.metres != null && ` · ${eta.metres} m away`}
-          </span>
-        </div>
-      )}
+      <div className="cart-line">
+        <span className="badge">{cart.id}</span>
+        <span className="meta">
+          <strong>{cart.loopName || 'Unassigned'}</strong>
+          {' · '}
+          {cart.state === 'moving'
+            ? `${Math.round(cart.speed * 3.6)} km/h`
+            : cart.state === 'dwell' ? 'boarding' : cart.state}
+          {eta.metres != null && ` · ${eta.metres} m out`}
+        </span>
+        <span className="conf">{confLabel}</span>
+      </div>
 
-      {/* Suggestion box */}
       {call && (
-        <div className={`verdict-suggestion ${call.mode}`}>
-          {call.mode === 'walk' && <Walk style={{ color: 'var(--go)', flex: 'none', width: 18, height: 18 }} />}
-          <div className="verdict-suggestion-text">
+        <div className={`wow${call.mode === 'walk' ? ' is-walk' : ''}`}>
+          {call.mode === 'walk' ? <Walk style={{ color: 'var(--go)', flex: 'none' }} /> : null}
+          <span className="verdict-word">{call.verdict}</span>
+          <span className="why">
             {call.mode === 'wait' && (
-              <>
-                <strong>Wait for the cart</strong> — riding to {destination.name} gets you there ~{minutes(call.saved)} sooner than walking.
-              </>
+              <>Riding to <strong>{destination.name}</strong> gets you there about{' '}
+                <strong>{minutes(call.saved)}</strong> sooner than walking.</>
             )}
             {call.mode === 'walk' && (
-              <>
-                <strong>Walk instead</strong> — you'll reach {destination.name} ~{minutes(call.saved)} before the cart does.
-              </>
+              <>You&apos;ll reach <strong>{destination.name}</strong> about{' '}
+                <strong>{minutes(call.saved)}</strong> before this cart does.</>
             )}
             {call.mode === 'even' && (
-              <>
-                <strong>Either works</strong> — walking and riding to {destination.name} take about the same time.
-              </>
+              <>Walking and riding to <strong>{destination.name}</strong> land within a minute of
+                each other. Take whichever you prefer.</>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Walk suggestion when no cart is available */}
-      {!hasCart && destination && wSec && (
-        <div className="verdict-suggestion walk">
-          <Walk style={{ color: 'var(--go)', flex: 'none', width: 18, height: 18 }} />
-          <div className="verdict-suggestion-text">
-            <strong>Walk to {destination.name}</strong> — about {minutes(wSec)} on foot.
-          </div>
+            {' '}
+            <button
+              onClick={onClearDestination}
+              style={{ color: 'var(--text-3)', textDecoration: 'underline', fontSize: 12 }}
+            >
+              clear
+            </button>
+          </span>
         </div>
       )}
     </div>
