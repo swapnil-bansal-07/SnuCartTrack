@@ -68,7 +68,7 @@ function isServiceHours() {
 }
 
 export default function Verdict({
-  stop, eta, cart, seconds, loops, destination, onClearDestination, onPickDestination
+  stop, eta, cart, seconds, loops, destination, onClearDestination, onPickDestination, onPickOrigin
 }) {
   // ── State 1: No stop selected ──────────────────────────────────────
   if (!stop) {
@@ -78,7 +78,10 @@ export default function Verdict({
           <span className="verdict-icon">📍</span>
           <div className="verdict-field">
             <span className="verdict-label">Waiting At</span>
-            <span className="verdict-value muted">Tap a stop on the map</span>
+            <span className="verdict-value muted">
+              Choose a stop
+              <button className="change-btn" onClick={onPickOrigin}>add</button>
+            </span>
           </div>
         </div>
       </div>
@@ -117,7 +120,10 @@ export default function Verdict({
         <span className="verdict-icon">📍</span>
         <div className="verdict-field">
           <span className="verdict-label">Waiting At</span>
-          <span className="verdict-value">{stop.name}</span>
+          <span className="verdict-value">
+            {stop.name}
+            <button className="change-btn" onClick={onPickOrigin}>change</button>
+          </span>
         </div>
       </div>
 
@@ -129,12 +135,13 @@ export default function Verdict({
           {destination ? (
             <span className="verdict-value">
               {destination.name}
-              <button className="change-btn" onClick={onClearDestination}>change</button>
+              <button className="change-btn" onClick={onClearDestination}>clear</button>
             </span>
           ) : (
-            <button className="select-dest-btn" onClick={onPickDestination}>
-              Select destination
-            </button>
+            <span className="verdict-value muted">
+              Where are you going?
+              <button className="change-btn" onClick={onPickDestination}>add</button>
+            </span>
           )}
         </div>
       </div>
