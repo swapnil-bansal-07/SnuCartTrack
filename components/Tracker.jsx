@@ -202,24 +202,8 @@ export default function Tracker() {
                 loops={reference.loops || []}
                 destination={destination}
                 onClearDestination={() => setDestId(null)}
+                onPickDestination={() => setPicker('destination')}
               />
-
-              {!destination && (
-                <button
-                  className="origin-btn"
-                  style={{ marginTop: 12 }}
-                  onClick={() => setPicker('destination')}
-                >
-                  <span className="pin" style={{ color: 'var(--text-3)' }}><Pin /></span>
-                  <span className="txt">
-                    <span className="eyebrow">Optional</span>
-                    <span className="val" style={{ fontSize: 16, color: 'var(--text-2)' }}>
-                      Where are you going?
-                    </span>
-                  </span>
-                  <span className="caret"><Caret /></span>
-                </button>
-              )}
 
               {queue.length > 1 && (
                 <>

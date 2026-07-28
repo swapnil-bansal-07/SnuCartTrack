@@ -269,100 +269,175 @@ button { cursor: pointer; border: none; background: none; }
 }
 .origin-btn .caret { color: var(--text-3); flex: none; }
 
-/* ---------- the verdict (signature) ---------- */
+/* ---------- the verdict card ---------- */
 
-.verdict { padding: 16px 0 6px; }
-
-.verdict-eyebrow {
-  display: flex; align-items: center; gap: 8px;
-  font-family: var(--f-mono); font-size: 10px; font-weight: 500;
-  letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3);
-  margin-bottom: 10px;
+.verdict-card {
+  padding: 14px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
-.countdown {
-  display: flex; align-items: baseline; gap: 10px;
+.verdict-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.verdict-row:last-of-type {
+  border-bottom: none;
+}
+
+.verdict-icon {
+  font-size: 16px;
+  line-height: 1;
+  margin-top: 2px;
+  flex: none;
+  width: 22px;
+  text-align: center;
+}
+
+.verdict-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.verdict-label {
   font-family: var(--f-mono);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  font-size: clamp(52px, 15vw, 68px);
-  line-height: 0.86;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.verdict-value {
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 600;
   color: var(--text);
-  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.countdown.is-arriving { color: var(--sodium); }
-.countdown .unit {
-  font-family: var(--f-body); font-size: 15px; font-weight: 500;
-  letter-spacing: 0; color: var(--text-2);
-}
-.countdown .word {
-  font-family: var(--f-display); font-size: clamp(34px, 10vw, 44px);
-  font-weight: 700; letter-spacing: -0.03em; line-height: 1;
+.verdict-value.muted {
+  color: var(--text-3);
+  font-weight: 400;
+  font-size: 14px;
 }
 
-.tick { display: inline-block; transition: transform .28s var(--ease-out), opacity .28s var(--ease-out); }
-.tick.roll { animation: roll .34s var(--ease-out); }
-@keyframes roll {
-  0% { transform: translateY(0.34em); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
+.change-btn {
+  font-family: var(--f-body);
+  font-size: 11px;
+  color: var(--text-3);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  transition: color 0.15s;
+}
+.change-btn:hover { color: var(--sodium); }
+
+.select-dest-btn {
+  font-family: var(--f-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+  background: var(--raise);
+  border: 1px dashed var(--edge);
+  border-radius: var(--r-sm);
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: border-color 0.18s, color 0.18s;
+}
+.select-dest-btn:hover {
+  border-color: var(--sodium);
+  color: var(--sodium);
 }
 
-.range {
-  margin-top: 14px;
-  display: flex; align-items: center; gap: 10px;
-  font-family: var(--f-mono); font-size: 11px; color: var(--text-3);
-  letter-spacing: 0.02em;
+.verdict-wait {
+  font-family: var(--f-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text);
 }
-.range-bar {
-  position: relative; flex: 1; height: 3px; border-radius: 2px;
-  background: var(--raise-2); overflow: hidden;
+.verdict-wait.arriving {
+  color: var(--sodium);
+  animation: pulse-glow 1.5s ease-in-out infinite;
 }
-.range-bar i {
-  position: absolute; top: 0; bottom: 0;
-  background: var(--sodium); border-radius: 2px;
-  transition: left .6s var(--ease), right .6s var(--ease);
+.verdict-wait.inactive {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-3);
 }
-.range-bar b {
-  position: absolute; top: -2px; width: 2px; height: 7px;
-  background: var(--text); border-radius: 1px;
-  transition: left .6s var(--ease);
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
 }
 
-.cart-line {
-  margin-top: 16px;
-  display: flex; align-items: center; gap: 10px;
-  padding: 11px 12px; border-radius: var(--r-md);
-  background: var(--raise); border: 1px solid var(--edge);
+/* Cart info badge */
+.verdict-cart-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: var(--r-md);
+  background: var(--raise);
+  border: 1px solid var(--edge);
 }
-.cart-line .badge {
-  font-family: var(--f-mono); font-size: 11px; font-weight: 700;
+.verdict-cart-badge {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 4px 7px; border-radius: var(--r-xs);
-  background: var(--raise-2); color: var(--text);
+  padding: 3px 7px;
+  border-radius: var(--r-xs);
+  background: var(--raise-2);
+  color: var(--text);
   flex: none;
 }
-.cart-line .meta { flex: 1; min-width: 0; font-size: 13px; color: var(--text-2); }
-.cart-line .meta strong { color: var(--text); font-weight: 600; }
-.cart-line .conf {
-  font-family: var(--f-mono); font-size: 10px; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--text-3); flex: none; text-align: right;
+.verdict-cart-meta {
+  font-size: 13px;
+  color: var(--text-2);
 }
 
-/* wait-or-walk */
-.wow {
-  margin-top: 10px; display: flex; align-items: center; gap: 11px;
-  padding: 12px; border-radius: var(--r-md);
+/* Suggestion box */
+.verdict-suggestion {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--edge);
+}
+.verdict-suggestion.wait {
   background: var(--sodium-wash);
 }
-.wow.is-walk { background: transparent; }
-.wow .verdict-word {
-  font-family: var(--f-display); font-size: 17px; font-weight: 700;
-  letter-spacing: -0.02em; color: var(--sodium); flex: none;
+.verdict-suggestion.walk {
+  background: transparent;
 }
-.wow.is-walk .verdict-word { color: var(--go); }
-.wow .why { font-size: 13px; color: var(--text-2); line-height: 1.35; }
-.wow .why strong { color: var(--text); font-weight: 600; }
+.verdict-suggestion.even {
+  background: var(--raise);
+}
+.verdict-suggestion-text {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+.verdict-suggestion-text strong {
+  color: var(--text);
+  font-weight: 600;
+}
 
 /* ---------- queue ---------- */
 
