@@ -135,6 +135,11 @@ export default function MapCanvas({
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
     map.setStyle(STYLES[theme] || STYLES.dark, { diff: false });
+    // setStyle with diff:false destroys all sources/layers.
+    // We must wait for the new style to fully load before repainting.
+    map.once('style.load', () => {
+      paintStatic();
+    });
   }, [theme]);
 
   // --- static geometry ----------------------------------------------------
