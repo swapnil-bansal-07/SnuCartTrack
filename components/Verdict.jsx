@@ -94,7 +94,7 @@ export default function Verdict({
           <span className="walk-text">
             <strong>Walk to {destination.name}</strong>
             <span className="walk-dash"> — </span>
-            about {minutes(wSec)} on foot.
+            {minutes(wSec)}
           </span>
         </div>
       )}
