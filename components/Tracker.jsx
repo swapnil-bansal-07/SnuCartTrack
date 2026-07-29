@@ -173,12 +173,21 @@ export default function Tracker() {
           <i />
         </div>
 
-        <div className="origin">
-          <button className="origin-btn" onClick={() => setPicker('origin')}>
+        <div className="location-pickers" style={{ padding: '0 16px', marginBottom: '8px' }}>
+          <button className="origin-btn waiting" onClick={() => setPicker('origin')}>
             <span className="pin"><Pin /></span>
             <span className="txt">
-              <span className="eyebrow">Waiting at</span>
-              <span className="val">{stop ? stop.name : 'Choose a stop'}</span>
+              WAITING AT
+              {stop && <span className="val">{stop.name}</span>}
+            </span>
+            <span className="caret"><Caret /></span>
+          </button>
+          
+          <button className="origin-btn dropoff" onClick={() => setPicker('destination')} style={{ marginBottom: 0 }}>
+            <span className="pin"><Pin /></span>
+            <span className="txt">
+              DROP OFF
+              {destination && <span className="val">{destination.name}</span>}
             </span>
             <span className="caret"><Caret /></span>
           </button>
@@ -204,22 +213,7 @@ export default function Tracker() {
                 onClearDestination={() => setDestId(null)}
               />
 
-              {!destination && (
-                <button
-                  className="origin-btn"
-                  style={{ marginTop: 12 }}
-                  onClick={() => setPicker('destination')}
-                >
-                  <span className="pin" style={{ color: 'var(--text-3)' }}><Pin /></span>
-                  <span className="txt">
-                    <span className="eyebrow">Optional</span>
-                    <span className="val" style={{ fontSize: 16, color: 'var(--text-2)' }}>
-                      Where are you going?
-                    </span>
-                  </span>
-                  <span className="caret"><Caret /></span>
-                </button>
-              )}
+
 
               {queue.length > 1 && (
                 <>
