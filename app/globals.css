@@ -649,3 +649,48 @@ button { cursor: pointer; border: none; background: none; }
   position: absolute; left: 23px; top: 50%; transform: translateY(-50%);
 }
 .stop-wrap:hover .stop-marker { border-color: var(--sodium); }
+
+/* ---------- minimal UI ---------- */
+
+.huge-eta {
+  font-family: var(--f-display);
+  font-size: 80px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  margin: 32px 0;
+  letter-spacing: -0.02em;
+}
+
+.wow-minimal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: var(--raise);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  margin-bottom: 32px;
+}
+.wow-text {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-2);
+  display: flex;
+  width: 100%;
+  align-items: center;
+}
+
+.stats-minimal {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px 24px;
+}
