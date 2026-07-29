@@ -662,24 +662,31 @@ button { cursor: pointer; border: none; background: none; }
   letter-spacing: -0.02em;
 }
 
-.wow-minimal {
+.walk-box {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px;
+  padding: 18px 20px;
   background: var(--raise);
   border: 1px solid var(--edge);
-  border-radius: 12px;
+  border-radius: 16px;
   margin-bottom: 32px;
 }
-.wow-text {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 500;
+.walk-text {
+  font-family: var(--f-body);
+  font-size: 16px;
   color: var(--text-2);
   display: flex;
   width: 100%;
   align-items: center;
+}
+.walk-text strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.walk-dash {
+  margin: 0 8px;
+  color: var(--text-3);
 }
 
 .stats-minimal {

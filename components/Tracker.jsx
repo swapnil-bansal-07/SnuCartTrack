@@ -12,7 +12,7 @@ const MapCanvas = dynamic(() => import('./MapCanvas'), {
   loading: () => <div className="map-wrap" style={{ background: 'var(--bg)' }} />
 });
 
-const DEFAULT_STOP = 'main-gate';
+const DEFAULT_STOP = null;
 const STORE_KEY = 'ct-stop';
 const THEME_KEY = 'ct-theme';
 
@@ -65,6 +65,7 @@ export default function Tracker() {
   }, [theme]);
 
   useEffect(() => {
+    if (!stopId) return;
     try { localStorage.setItem(STORE_KEY, stopId); } catch {}
     const url = new URL(window.location.href);
     url.searchParams.set('stop', stopId);
