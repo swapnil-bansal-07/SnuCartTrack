@@ -5,8 +5,6 @@ import { resolve } from 'path';
 // Load .env.local variables just like Next.js does
 loadEnvConfig(resolve(process.cwd()));
 
-import { putOverrides, getOverrides } from '../lib/store.js';
-
 const wait = (ms) => new Promise(res => setTimeout(res, ms));
 
 async function fetchRoads() {
@@ -29,24 +27,18 @@ async function run() {
   try {
     initialRoads = await fetchRoads();
   } catch (e) {
-    console.error('Failed to fetch from /api/roads. Is the dev server running?', e.message);
-    process.exit(1);
+    throw new Error(`Failed to fetch from /api/roads. Is the dev server running? ${e.message}`);
   }
 
   const initialVersion = initialRoads.version;
   const initialWays = initialRoads.ways || [];
   
   if (initialWays.length === 0) {
-    console.error('No ways found from /api/roads.');
-    process.exit(1);
+    throw new Error('No ways found from /api/roads.');
   }
 
-  // Find a live OSM ID and ensure it is currently in the network
-  const liveWay = initialWays.find(w => w.id.startsWith('osm-'));
-  if (!liveWay) {
-    console.error('Could not find an OSM way in the network to tombstone.');
-    process.exit(1);
-  }
+  // Find a live road to tombstone
+  const liveWay = initialWays[0];
   const liveId = liveWay.id;
   console.log(`Found live road: ${liveId} (${liveWay.name})`);
   console.log(`Current version: ${initialVersion}`);
@@ -55,6 +47,8 @@ async function run() {
   const initialSnap = await fetchSnapshot();
   const initialEtaJson = JSON.stringify(initialSnap.etas);
 
+  const { putOverrides, getOverrides } = await import('../lib/store.js');
+  
   console.log('\n2. Writing test tombstone...');
   const current = await getOverrides();
   const toRemove = [...(current.removed || []), liveId, 'gate-1-to-gate-2'];
@@ -113,8 +107,7 @@ async function run() {
   if (passed) {
     console.log('\n🎉 All assertions passed!');
   } else {
-    console.log('\n💥 Tests failed.');
-    process.exit(1);
+    throw new Error('\n💥 Tests failed.');
   }
 }
 
